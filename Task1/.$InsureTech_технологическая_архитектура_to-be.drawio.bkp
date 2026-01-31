@@ -1,0 +1,242 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.2.8 Chrome/140.0.7339.240 Electron/38.4.0 Safari/537.36" version="28.2.8">
+  <diagram id="tech-arch" name="Технологическая архитектура InsureTech">
+    <mxGraphModel dx="2027" dy="1335" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="2000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="InsureTech - Технологическая архитектура (Multi-Region, High Availability)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry x="400" y="40" width="1200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="requirements-box" value="&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Требования:&lt;br&gt;• Доступность: 99.9% (8.76 часов downtime в год)&lt;br&gt;• RTO: 45 минут&lt;br&gt;• RPO: 15 минут&lt;br&gt;• Multi-region deployment&lt;br&gt;• Единое время загрузки для всех регионов РФ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;align=left;verticalAlign=top;fontSize=11;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="140" y="90" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="Пользователи&#xa;(Все регионы РФ)" style="shape=mxgraph.signs.people.man_1;html=1;pointerEvents=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalLabelPosition=bottom;verticalAlign=top;align=center;" parent="1" vertex="1">
+          <mxGeometry x="1050" y="150" width="60" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="cdn" value="CDN (Content Delivery Network)&#xa;Yandex CDN / CloudFlare&#xa;&#xa;• Кэширование статики (CSS, JS, Images)&#xa;• Edge locations во всех регионах РФ&#xa;• SSL/TLS termination&#xa;• DDoS protection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontSize=11;align=center;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="750" y="280" width="500" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="global-lb" value="Global Load Balancer&#xa;(GeoDNS / Yandex Application Load Balancer)&#xa;&#xa;• Geo-based routing (ближайший регион)&#xa;• Health checks всех регионов&#xa;• Failover при недоступности региона&#xa;• SSL termination" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#008a00;strokeColor=#005700;fontSize=11;align=center;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="750" y="450" width="500" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="conn-users-cdn" value="HTTPS" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#9673a6;" parent="1" source="users" target="cdn" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="900" y="400" as="sourcePoint" />
+            <mxPoint x="950" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-users-glb" value="HTTPS / API" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#82b366;" parent="1" source="users" target="global-lb" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="900" y="400" as="sourcePoint" />
+            <mxPoint x="950" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="region1-box" value="Регион 1: Москва (ru-central1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#0000FF;strokeWidth=3;align=left;verticalAlign=top;fontSize=14;fontStyle=1;dashed=1;dashPattern=8 8;" parent="1" vertex="1">
+          <mxGeometry x="100" y="650" width="800" height="900" as="geometry" />
+        </mxCell>
+        <mxCell id="zone1a-box" value="Зона доступности 1a" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;verticalAlign=top;fontSize=12;fontStyle=1;opacity=30;" parent="1" vertex="1">
+          <mxGeometry x="120" y="700" width="360" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="k8s-cluster1a" value="&lt;blockquote style=&quot;margin: 0 0 0 40px; border: none; padding: 0px;&quot;&gt;Kubernetes Cluster&lt;br&gt;(Zone 1a)&lt;/blockquote&gt;&lt;br&gt;Nodes: 3-10 (auto-scaling)&lt;br&gt;&lt;br&gt;Pods:&lt;br&gt;• core-app (3-10 replicas)&lt;br&gt;• client-info (2-5 replicas)&lt;br&gt;• ins-product-aggregator (2-5)&lt;br&gt;• ins-comp-settlement (2-3)&lt;br&gt;• osago-aggregator (3-10)&lt;br&gt;• kafka brokers (3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0050ef;strokeColor=#001DBC;fontSize=10;align=left;verticalAlign=top;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="140" y="750" width="320" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="db-replica1a" value="PostgreSQL&#xa;Read Replica 1a&#xa;&#xa;• Асинхронная репликация с Master&#xa;• Используется для чтения&#xa;• Failover candidate" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#6a00ff;strokeColor=#3700CC;fontSize=10;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="140" y="980" width="150" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="redis1a" value="Redis Cache&#xa;(Zone 1a)&#xa;&#xa;• Session storage&#xa;• OSAGO temp data&#xa;• Rate limiting" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d80073;strokeColor=#A50040;fontSize=10;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="310" y="980" width="150" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="zone1b-box" value="Зона доступности 1b" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=top;fontSize=12;fontStyle=1;opacity=30;" parent="1" vertex="1">
+          <mxGeometry x="520" y="700" width="360" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="k8s-cluster1b" value="&lt;blockquote style=&quot;margin: 0 0 0 40px; border: none; padding: 0px;&quot;&gt;Kubernetes Cluster&lt;br&gt;(Zone 1b)&lt;/blockquote&gt;&lt;br&gt;Nodes: 3-10 (auto-scaling)&lt;br&gt;&lt;br&gt;Pods:&lt;br&gt;• core-app (3-10 replicas)&lt;br&gt;• client-info (2-5 replicas)&lt;br&gt;• ins-product-aggregator (2-5)&lt;br&gt;• ins-comp-settlement (2-3)&lt;br&gt;• osago-aggregator (3-10)&lt;br&gt;• kafka brokers (3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0050ef;strokeColor=#001DBC;fontSize=10;align=left;verticalAlign=top;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="540" y="750" width="320" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="db-master" value="PostgreSQL&#xa;Master&#xa;&#xa;• Синхронная репликация&#xa;• Write operations&#xa;• Auto-failover (Patroni)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fontSize=10;fontStyle=1" parent="1" vertex="1">
+          <mxGeometry x="540" y="980" width="150" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="redis1b" value="Redis Cache&#xa;(Zone 1b)&#xa;&#xa;• Session storage&#xa;• Replication from 1a" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d80073;strokeColor=#A50040;fontSize=10;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="710" y="980" width="150" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="region1-lb" value="Regional Load Balancer (Zone 1)&#xa;Yandex Network Load Balancer&#xa;&#xa;• Health checks (HTTP /health)&#xa;• Round-robin между зонами&#xa;• SSL passthrough" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontSize=11;align=center;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="250" y="1150" width="480" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="backup1" value="S3-compatible Storage&#xa;(Yandex Object Storage)&#xa;&#xa;• Автоматические бэкапы БД каждые 15 мин (RPO)&#xa;• Point-in-time recovery&#xa;• Retention: 30 дней" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0050ef;strokeColor=#001DBC;fontSize=10;align=center;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="120" y="1280" width="360" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="monitoring1" value="Мониторинг &amp; Логирование&#xa;&#xa;• Prometheus + Grafana&#xa;• ELK Stack (Logs)&#xa;• Alertmanager&#xa;• Uptime monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0050ef;strokeColor=#001DBC;fontSize=10;align=center;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="520" y="1280" width="360" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka1" value="&lt;blockquote style=&quot;margin: 0 0 0 40px; border: none; padding: 0px;&quot;&gt;Apache Kafka Cluster&lt;br&gt;(Region 1)&lt;/blockquote&gt;&lt;br&gt;• 3 brokers (распределены по зонам)&lt;br&gt;• Replication factor: 3&lt;br&gt;• Topics: product-updates,&lt;br&gt;  insurance-completed, osago-offers&lt;br&gt;• Kafka Connect для Transactional Outbox" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontSize=10;align=left;verticalAlign=top;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="120" y="1420" width="360" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="region2-box" value="Регион 2: Санкт-Петербург (ru-central2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#009900;strokeWidth=3;align=left;verticalAlign=top;fontSize=14;fontStyle=1;dashed=1;dashPattern=8 8;" parent="1" vertex="1">
+          <mxGeometry x="1000" y="650" width="800" height="900" as="geometry" />
+        </mxCell>
+        <mxCell id="zone2a-box" value="Зона доступности 2a" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;verticalAlign=top;fontSize=12;fontStyle=1;opacity=30;" parent="1" vertex="1">
+          <mxGeometry x="1020" y="700" width="360" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="k8s-cluster2a" value="&lt;blockquote style=&quot;margin: 0 0 0 40px; border: none; padding: 0px;&quot;&gt;Kubernetes Cluster&lt;br&gt;(Zone 2a)&lt;/blockquote&gt;&lt;br&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Nodes: 3-10 (auto-scaling)&lt;br&gt;&lt;br&gt;&lt;blockquote style=&quot;margin: 0 0 0 40px; border: none; padding: 0px;&quot;&gt;Pods:&lt;br&gt;• core-app (3-10 replicas)&lt;br&gt;• client-info (2-5 replicas)&lt;br&gt;• ins-product-aggregator (2-5)&lt;br&gt;• ins-comp-settlement (2-3)&lt;br&gt;• osago-aggregator (3-10)&lt;br&gt;• kafka brokers (3)&lt;/blockquote&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0050ef;strokeColor=#001DBC;fontSize=10;align=left;verticalAlign=top;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1040" y="750" width="320" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="db-replica2a" value="PostgreSQL&#xa;Read Replica 2a&#xa;&#xa;• Асинхронная репликация с Master (Region 1)&#xa;• Используется для чтения&#xa;• Failover candidate" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#6a00ff;strokeColor=#3700CC;fontSize=10;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1040" y="980" width="150" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="redis2a" value="Redis Cache&#xa;(Zone 2a)&#xa;&#xa;• Session storage&#xa;• Local cache" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d80073;strokeColor=#A50040;fontSize=10;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1210" y="980" width="150" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="zone2b-box" value="Зона доступности 2b" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=top;fontSize=12;fontStyle=1;opacity=30;" parent="1" vertex="1">
+          <mxGeometry x="1420" y="700" width="360" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="k8s-cluster2b" value="&lt;blockquote style=&quot;margin: 0 0 0 40px; border: none; padding: 0px;&quot;&gt;Kubernetes Cluster&lt;br&gt;(Zone 2b)&lt;/blockquote&gt;&lt;br&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Nodes: 3-10 (auto-scaling)&lt;br&gt;&lt;blockquote style=&quot;margin: 0 0 0 40px; border: none; padding: 0px;&quot;&gt;&lt;br&gt;Pods:&lt;br&gt;• core-app (3-10 replicas)&lt;br&gt;• client-info (2-5 replicas)&lt;br&gt;• ins-product-aggregator (2-5)&lt;br&gt;• ins-comp-settlement (2-3)&lt;br&gt;• osago-aggregator (3-10)&lt;br&gt;• kafka brokers (3)&lt;/blockquote&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0050ef;strokeColor=#001DBC;fontSize=10;align=left;verticalAlign=top;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1440" y="750" width="320" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="db-replica2b" value="PostgreSQL&#xa;Read Replica 2b&#xa;&#xa;• Асинхронная репликация&#xa;• Используется для чтения&#xa;• Failover candidate" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#6a00ff;strokeColor=#3700CC;fontSize=10;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1440" y="980" width="150" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="redis2b" value="Redis Cache&#xa;(Zone 2b)&#xa;&#xa;• Session storage&#xa;• Replication from 2a" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d80073;strokeColor=#A50040;fontSize=10;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1610" y="980" width="150" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="region2-lb" value="Regional Load Balancer (Zone 2)&#xa;Yandex Network Load Balancer&#xa;&#xa;• Health checks (HTTP /health)&#xa;• Round-robin между зонами&#xa;• SSL passthrough" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontSize=11;align=center;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1150" y="1150" width="480" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="backup2" value="S3-compatible Storage&#xa;(Yandex Object Storage)&#xa;&#xa;• Автоматические бэкапы БД каждые 15 мин (RPO)&#xa;• Point-in-time recovery&#xa;• Retention: 30 дней&#xa;• Geo-replication с Region 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0050ef;strokeColor=#001DBC;fontSize=10;align=center;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1020" y="1280" width="360" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="monitoring2" value="Мониторинг &amp; Логирование&#xa;&#xa;• Prometheus + Grafana&#xa;• ELK Stack (Logs)&#xa;• Alertmanager&#xa;• Uptime monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0050ef;strokeColor=#001DBC;fontSize=10;align=center;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1420" y="1280" width="360" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka2" value="&lt;blockquote style=&quot;margin: 0 0 0 40px; border: none; padding: 0px;&quot;&gt;Apache Kafka Cluster&lt;br&gt;(Region 2)&lt;/blockquote&gt;&lt;br&gt;• 3 brokers (распределены по зонам)&lt;br&gt;• MirrorMaker 2 для репликации с Region 1&lt;br&gt;• Read-only в normal режиме&lt;br&gt;• Активируется при failover Region 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;fontSize=10;align=left;verticalAlign=top;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1020" y="1420" width="360" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="conn-glb-reg1" value="Health Check + Traffic" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#0000FF;entryX=0.5;entryY=0;exitX=0.25;exitY=1;" parent="1" source="global-lb" target="region1-lb" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="900" y="800" as="sourcePoint" />
+            <mxPoint x="950" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-glb-reg2" value="Health Check + Traffic" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#009900;entryX=0.5;entryY=0;exitX=0.75;exitY=1;" parent="1" source="global-lb" target="region2-lb" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="900" y="800" as="sourcePoint" />
+            <mxPoint x="950" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-reg1lb-k8s1a" value="" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" parent="1" source="region1-lb" target="k8s-cluster1a" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="400" y="1000" as="sourcePoint" />
+            <mxPoint x="450" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-reg1lb-k8s1b" value="" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" parent="1" source="region1-lb" target="k8s-cluster1b" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="400" y="1000" as="sourcePoint" />
+            <mxPoint x="450" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-reg2lb-k8s2a" value="" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" parent="1" source="region2-lb" target="k8s-cluster2a" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1300" y="1000" as="sourcePoint" />
+            <mxPoint x="1350" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-reg2lb-k8s2b" value="" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" parent="1" source="region2-lb" target="k8s-cluster2b" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1300" y="1000" as="sourcePoint" />
+            <mxPoint x="1350" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-k8s1a-db" value="Read" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#d79b00;dashed=1;" parent="1" source="k8s-cluster1a" target="db-replica1a" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="400" y="1000" as="sourcePoint" />
+            <mxPoint x="450" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-k8s1b-db" value="Write + Read" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#b85450;" parent="1" source="k8s-cluster1b" target="db-master" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="400" y="1000" as="sourcePoint" />
+            <mxPoint x="450" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-k8s2a-db" value="Read" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#d79b00;dashed=1;" parent="1" source="k8s-cluster2a" target="db-replica2a" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1300" y="1000" as="sourcePoint" />
+            <mxPoint x="1350" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-k8s2b-db" value="Read" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#d79b00;dashed=1;" parent="1" source="k8s-cluster2b" target="db-replica2b" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1300" y="1000" as="sourcePoint" />
+            <mxPoint x="1350" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-master-replica1a" value="Streaming Replication (Async)" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#FF0000;startArrow=classic;startFill=1;" parent="1" source="db-master" target="db-replica1a" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="400" y="1100" as="sourcePoint" />
+            <mxPoint x="450" y="1050" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-master-replica2a" value="Streaming Replication (Async)" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#FF6600;dashed=1;" parent="1" source="db-master" target="db-replica2a" edge="1">
+          <mxGeometry x="-0.0279" y="-13" width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="700" y="1000" as="sourcePoint" />
+            <mxPoint x="750" y="950" as="targetPoint" />
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-master-replica2b" value="Streaming Replication (Async)" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#FF6600;dashed=1;" parent="1" source="db-master" target="db-replica2b" edge="1">
+          <mxGeometry x="-0.2533" y="15" width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="700" y="1000" as="sourcePoint" />
+            <mxPoint x="750" y="950" as="targetPoint" />
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-db-backup1" value="WAL Archiving&#xa;(каждые 15 мин)" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;dashed=1;" parent="1" source="db-master" target="backup1" edge="1">
+          <mxGeometry x="0.6177" y="-32" width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="400" y="1200" as="sourcePoint" />
+            <mxPoint x="450" y="1150" as="targetPoint" />
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-backup-repl" value="Geo-Replication" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;dashed=1;startArrow=classic;startFill=1;" parent="1" source="backup1" target="backup2" edge="1">
+          <mxGeometry x="0.2593" y="-10" width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="800" y="1330" as="sourcePoint" />
+            <mxPoint x="850" y="1280" as="targetPoint" />
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn-kafka-repl" value="MirrorMaker 2&#xa;(Async Replication)" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#b46504;dashed=1;" parent="1" source="kafka1" target="kafka2" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="800" y="1475" as="sourcePoint" />
+            <mxPoint x="850" y="1425" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-box" value="&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Архитектурные решения и обоснования" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6a00ff;strokeColor=#3700CC;align=left;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="90" y="1600" width="1330" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="comment1" value="1. Стратегия масштабирования: ГОРИЗОНТАЛЬНОЕ&#xa;&#xa;• Kubernetes обеспечивает горизонтальное масштабирование подов через HPA (Horizontal Pod Autoscaler)&#xa;• Каждый сервис может масштабироваться независимо на основе метрик (CPU, Memory, Custom metrics)&#xa;• Вертикальное масштабирование используется только для нодов Kubernetes при необходимости&#xa;• Преимущества: эластичность, отказоустойчивость, cost-эффективность&#xa;• Min replicas: 2-3 для каждого сервиса, Max: 10-20 в зависимости от нагрузки" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="120" y="1630" width="800" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="comment2" value="2. Multi-Region Deployment: ДВА РЕГИОНА&#xa;&#xa;• Region 1 (Москва): Primary, активная обработка Write операций&#xa;• Region 2 (Санкт-Петербург): Secondary, активная обработка Read операций + Standby для Write&#xa;• Каждый регион содержит 2 зоны доступности для внутренней отказоустойчивости&#xa;• GeoDNS направляет пользователей в ближайший регион (единое время загрузки)&#xa;• При недоступности одного региона трафик автоматически переключается на второй (Failover)&#xa;• Целевая доступность каждого региона: 99.95%, совокупная: 99.9%+" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="120" y="1750" width="800" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="comment3" value="3. Конфигурация базы данных: PostgreSQL с Streaming Replication&#xa;&#xa;• Master в Region 1, Zone 1b (активные записи)&#xa;• Read Replicas в каждой зоне доступности (4 реплики всего)&#xa;• Синхронная репликация внутри региона (Zero data loss при failover внутри региона)&#xa;• Асинхронная репликация между регионами (RPO ~15 минут при failover между регионами)&#xa;• Patroni + etcd для автоматического failover (RTO ~2-5 минут)&#xa;• Connection pooling через PgBouncer для эффективного использования соединений&#xa;• Бэкапы: WAL archiving каждые 15 минут в Object Storage (соответствует RPO 15 мин)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="680" y="1625" width="830" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="comment4" value="4. Балансировка нагрузки&#xa;&#xa;• Global Load Balancer (GeoDNS): географическая маршрутизация, health checks регионов&#xa;• Regional Load Balancer: распределение между зонами доступности внутри региона, health checks (HTTP GET /health каждые 5 сек)&#xa;• Kubernetes Service (ClusterIP): внутренняя балансировка между подами&#xa;• Health checks на всех уровнях: Liveness (перезапуск пода), Readiness (исключение из балансировки), Startup (задержка перед первым health check)&#xa;• CDN для статического контента: Edge locations во всех регионах РФ, кэширование на 24 часа" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="690" y="1760" width="830" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="comment5" value="5. Failover-стратегия (RTO: 45 минут, RPO: 15 минут)&#xa;&#xa;• Уровень 1 - Под: автоматический перезапуск (RTO: 30 сек, RPO: 0)&#xa;• Уровень 2 - Зона доступности: LB перенаправляет на другую зону (RTO: 1-2 мин, RPO: 0)&#xa;• Уровень 3 - Регион: Global LB переключает на другой регион (RTO: 5-10 мин, RPO: 15 мин)&#xa;• Уровень 4 - БД Master failure: Patroni промотирует реплику в Master (RTO: 2-5 мин, RPO: 0 внутри региона)&#xa;• Уровень 5 - Полная потеря региона: Manual failover Region 1 → Region 2 (RTO: 30-45 мин, RPO: 15 мин)&#xa;   - Промоутирование Read Replica в Region 2 в Master&#xa;   - Активация Kafka в Region 2 (переключение с MirrorMaker на активный режим)&#xa;   - Обновление DNS для направления всего трафика в Region 2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="120" y="1870" width="1660" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="comment6" value="6. Шардирование БД: НЕ ТРЕБУЕТСЯ на текущем этапе&#xa;&#xa;• Текущий объем данных: 50 GB - легко обрабатывается одним PostgreSQL Master&#xa;• Прогноз роста: при активном расширении бизнеса до 500 GB за 2-3 года&#xa;• PostgreSQL эффективно работает с БД до 1-2 TB при правильной индексации и оптимизации&#xa;• Рекомендация: рассмотреть шардирование при достижении 500 GB или 10,000+ транзакций/сек&#xa;• Возможные стратегии шардирования в будущем: по client_id (hash-based) или по региону клиента (geo-based)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;" parent="1" vertex="1">
+          <mxGeometry x="685" y="1890" width="1660" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tech-stack" value="&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Технологический стек:&lt;br&gt;&lt;br&gt;• Cloud Provider: Yandex Cloud (соответствие требованиям 152-ФЗ)&lt;br&gt;• Orchestration: Kubernetes 1.28+&lt;br&gt;• Database: PostgreSQL 15 + Patroni (HA) + PgBouncer (connection pooling)&lt;br&gt;• Cache: Redis 7 (Sentinel for HA)&lt;br&gt;• Message Broker: Apache Kafka 3.5 + MirrorMaker 2&lt;br&gt;• Load Balancer: Yandex Network Load Balancer + Application Load Balancer&lt;br&gt;• CDN: Yandex CDN&lt;br&gt;• Object Storage: Yandex Object Storage (S3-compatible)&lt;br&gt;• Monitoring: Prometheus + Grafana + Alertmanager&lt;br&gt;• Logging: ELK Stack (Elasticsearch, Logstash, Kibana)&lt;br&gt;• Tracing: Jaeger&lt;br&gt;• CI/CD: GitLab CI / GitHub Actions + ArgoCD (GitOps)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;align=left;verticalAlign=top;fontSize=11;fontStyle=1;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="1370" y="230" width="400" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="sla-calc" value="&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Расчет доступности (99.9% SLA):&lt;br&gt;&lt;br&gt;Компонент                    | Доступность | Downtime/год&lt;br&gt;------------------------------------------------------------&lt;br&gt;Global Load Balancer  | 99.99%        | 52 мин&lt;br&gt;Regional LB (каждый)   | 99.95%        | 4.38 часов&lt;br&gt;K8s Cluster (multi-zone) | 99.95%       | 4.38 часов&lt;br&gt;PostgreSQL (Patroni)    | 99.95%        | 4.38 часов&lt;br&gt;Redis (Sentinel)           | 99.9%          | 8.76 часов&lt;br&gt;Kafka (multi-broker)    | 99.95%        | 4.38 часов&lt;br&gt;&lt;br&gt;Итоговая доступность (multi-region):&lt;br&gt;99.99% × 99.95% × 99.95% = 99.89% ≈ 99.9%&lt;br&gt;&lt;br&gt;Допустимый downtime: 8.76 часов в год (43.8 минут в месяц)&lt;br&gt;&lt;br&gt;С учетом двух регионов и автоматического failover:&lt;br&gt;Реальная доступность: 99.95%+ (4.38 часов downtime в год)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;align=left;verticalAlign=top;fontSize=10;fontStyle=0;fontFamily=Courier New;fontColor=#ffffff;" parent="1" vertex="1">
+          <mxGeometry x="140" y="260" width="550" height="300" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
