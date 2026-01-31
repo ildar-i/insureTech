@@ -1,0 +1,1492 @@
+# GraphQL Schema для сервиса client-info
+# Решает проблему over-fetching при работе с карточкой клиента (500+ атрибутов)
+
+"""
+Основной тип данных клиента с полным набором атрибутов.
+Вместо получения всех 500+ полей, клиент может выбрать только необходимые.
+
+РЕШЕНИЕ ПРОБЛЕМЫ:
+- REST API: GET /clients/{id} возвращает ВСЕ 500+ полей (over-fetching)
+- GraphQL: Клиент выбирает только нужные поля в запросе
+"""
+type Client {
+  # ============================================
+  # БАЗОВАЯ ИНФОРМАЦИЯ (15 полей)
+  # ============================================
+  
+  """Уникальный идентификатор клиента"""
+  id: ID!
+  
+  """Имя"""
+  firstName: String!
+  
+  """Фамилия"""
+  lastName: String!
+  
+  """Отчество"""
+  middleName: String
+  
+  """Полное ФИО (вычисляемое поле)"""
+  fullName: String!
+  
+  """Дата рождения (ISO 8601)"""
+  birthDate: String!
+  
+  """Возраст (вычисляемое поле)"""
+  age: Int!
+  
+  """Пол клиента"""
+  gender: Gender!
+  
+  """Место рождения"""
+  placeOfBirth: String
+  
+  """Гражданство"""
+  citizenship: String!
+  
+  """Семейное положение"""
+  maritalStatus: MaritalStatus!
+  
+  """Образование"""
+  education: Education
+  
+  """Профессия/специальность"""
+  occupation: String
+  
+  """ИНН"""
+  inn: String
+  
+  """СНИЛС"""
+  snils: String
+  
+  # ============================================
+  # КОНТАКТНАЯ ИНФОРМАЦИЯ (вложенный объект)
+  # ============================================
+  
+  """Контактная информация клиента"""
+  contacts: ContactInfo!
+  
+  # ============================================
+  # АДРЕСА (массив вложенных объектов)
+  # ============================================
+  
+  """Все адреса клиента (регистрация, фактический, рабочий)"""
+  addresses: [Address!]!
+  
+  """Адрес регистрации (удобный accessor)"""
+  registrationAddress: Address
+  
+  """Фактический адрес проживания (удобный accessor)"""
+  residenceAddress: Address
+  
+  # ============================================
+  # ДОКУМЕНТЫ (массив)
+  # ============================================
+  
+  """Все документы клиента"""
+  documents: [Document!]!
+  
+  """Паспорт (удобный accessor)"""
+  passport: Document
+  
+  """Водительское удостоверение (удобный accessor)"""
+  driverLicense: Document
+  
+  # ============================================
+  # РОДСТВЕННИКИ (массив)
+  # ============================================
+  
+  """Родственники клиента"""
+  relatives: [Relative!]!
+  
+  """Супруг/супруга (удобный accessor)"""
+  spouse: Relative
+  
+  """Дети (удобный accessor)"""
+  children: [Relative!]!
+  
+  # ============================================
+  # РАБОТА И ДОХОД (вложенный объект)
+  # ============================================
+  
+  """Информация о текущей работе"""
+  employment: Employment
+  
+  """История работы"""
+  employmentHistory: [Employment!]!
+  
+  # ============================================
+  # ФИНАНСОВАЯ ИНФОРМАЦИЯ (вложенный объект)
+  # ============================================
+  
+  """Финансовая информация"""
+  financialInfo: FinancialInfo
+  
+  # ============================================
+  # БАНКОВСКАЯ ИНФОРМАЦИЯ (массив)
+  # ============================================
+  
+  """Банковские счета клиента"""
+  bankAccounts: [BankAccount!]!
+  
+  """Основной банковский счет"""
+  primaryBankAccount: BankAccount
+  
+  # ============================================
+  # ИСТОРИЯ СТРАХОВАНИЯ (массив)
+  # ============================================
+  
+  """История страховых полисов"""
+  insuranceHistory: [InsurancePolicy!]!
+  
+  """Активные полисы"""
+  activeInsurancePolicies: [InsurancePolicy!]!
+  
+  """Количество активных полисов"""
+  activeInsurancePoliciesCount: Int!
+  
+  # ============================================
+  # МЕДИЦИНСКАЯ ИНФОРМАЦИЯ (вложенный объект)
+  # ============================================
+  
+  """Медицинская информация"""
+  medicalInfo: MedicalInfo
+  
+  # ============================================
+  # ВОДИТЕЛЬСКАЯ ИНФОРМАЦИЯ (вложенный объект)
+  # ============================================
+  
+  """Водительская информация"""
+  drivingInfo: DrivingInfo
+  
+  # ============================================
+  # НЕДВИЖИМОСТЬ (массив)
+  # ============================================
+  
+  """Объекты недвижимости в собственности"""
+  properties: [Property!]!
+  
+  """Количество объектов недвижимости"""
+  propertiesCount: Int!
+  
+  # ============================================
+  # ТРАНСПОРТ (массив)
+  # ============================================
+  
+  """Транспортные средства"""
+  vehicles: [Vehicle!]!
+  
+  """Количество транспортных средств"""
+  vehiclesCount: Int!
+  
+  # ============================================
+  # ПРЕДПОЧТЕНИЯ И НАСТРОЙКИ (вложенный объект)
+  # ============================================
+  
+  """Предпочтения клиента"""
+  preferences: ClientPreferences
+  
+  # ============================================
+  # МЕТАДАННЫЕ (10 полей)
+  # ============================================
+  
+  """Дата регистрации в системе"""
+  createdAt: String!
+  
+  """Дата последнего обновления"""
+  updatedAt: String!
+  
+  """Статус клиента"""
+  status: ClientStatus!
+  
+  """Источник регистрации"""
+  registrationSource: RegistrationSource
+  
+  """Менеджер клиента"""
+  accountManager: String
+  
+  """Рейтинг клиента (от 1 до 5)"""
+  rating: Float
+  
+  """Сегмент клиента"""
+  customerSegment: CustomerSegment
+  
+  """Уровень лояльности"""
+  loyaltyLevel: LoyaltyLevel
+  
+  """Признак VIP клиента"""
+  isVip: Boolean!
+  
+  """Причина VIP статуса"""
+  vipReason: String
+  
+  # ============================================
+  # МАРКЕТИНГ И КОММУНИКАЦИИ (вложенный объект)
+  # ============================================
+  
+  """История взаимодействий с клиентом"""
+  interactions: [ClientInteraction!]!
+  
+  """Маркетинговые согласия"""
+  marketingConsents: MarketingConsents
+  
+  # ============================================
+  # БЕЗОПАСНОСТЬ (5 полей)
+  # ============================================
+  
+  """Дата последнего входа в систему"""
+  lastLoginAt: String
+  
+  """IP адрес последнего входа"""
+  lastLoginIp: String
+  
+  """Флаг верификации email"""
+  emailVerified: Boolean!
+  
+  """Флаг верификации телефона"""
+  phoneVerified: Boolean!
+  
+  """Уровень безопасности аккаунта"""
+  securityLevel: SecurityLevel!
+}
+
+# ============================================
+# ПЕРЕЧИСЛЕНИЯ (ENUMS)
+# ============================================
+
+"""Пол клиента"""
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+"""Семейное положение"""
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+  DIVORCED
+  WIDOWED
+  SEPARATED
+  CIVIL_PARTNERSHIP
+}
+
+"""Уровень образования"""
+enum Education {
+  PRIMARY
+  SECONDARY
+  HIGHER
+  POSTGRADUATE
+  DOCTORATE
+  NONE
+}
+
+"""Статус клиента"""
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  BLOCKED
+  PENDING_VERIFICATION
+}
+
+"""Источник регистрации"""
+enum RegistrationSource {
+  WEB
+  MOBILE_APP
+  PARTNER_API
+  CALL_CENTER
+  AGENT
+  OTHER
+}
+
+"""Сегмент клиента"""
+enum CustomerSegment {
+  PREMIUM
+  STANDARD
+  BUDGET
+  CORPORATE
+  VIP
+}
+
+"""Уровень лояльности"""
+enum LoyaltyLevel {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+  DIAMOND
+}
+
+"""Уровень безопасности"""
+enum SecurityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+"""Тип адреса"""
+enum AddressType {
+  REGISTRATION
+  RESIDENCE
+  WORK
+  MAILING
+  TEMPORARY
+}
+
+"""Тип документа"""
+enum DocumentType {
+  PASSPORT
+  DRIVER_LICENSE
+  INTERNATIONAL_PASSPORT
+  BIRTH_CERTIFICATE
+  MARRIAGE_CERTIFICATE
+  DIVORCE_CERTIFICATE
+  SNILS
+  INN
+  MILITARY_ID
+  OTHER
+}
+
+"""Тип родства"""
+enum RelationType {
+  SPOUSE
+  CHILD
+  PARENT
+  SIBLING
+  GRANDPARENT
+  GRANDCHILD
+  OTHER
+}
+
+"""Тип занятости"""
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  FREELANCE
+  SELF_EMPLOYED
+  UNEMPLOYED
+  RETIRED
+  STUDENT
+}
+
+"""Тип страхового полиса"""
+enum InsurancePolicyType {
+  LIFE
+  HEALTH
+  AUTO
+  PROPERTY
+  LIABILITY
+  TRAVEL
+  OSAGO
+  KASKO
+}
+
+"""Статус полиса"""
+enum InsurancePolicyStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  PENDING
+  SUSPENDED
+}
+
+"""Способ связи"""
+enum ContactMethod {
+  EMAIL
+  PHONE
+  SMS
+  MESSENGER
+  POSTAL_MAIL
+}
+
+"""Тип транспортного средства"""
+enum VehicleType {
+  CAR
+  MOTORCYCLE
+  TRUCK
+  BUS
+  TRAILER
+}
+
+"""Тип недвижимости"""
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  COMMERCIAL
+  LAND
+  GARAGE
+}
+
+# ============================================
+# ВЛОЖЕННЫЕ ТИПЫ (NESTED TYPES)
+# ============================================
+
+"""
+Контактная информация клиента
+"""
+type ContactInfo {
+  """Основной email"""
+  primaryEmail: String!
+  
+  """Дополнительные email адреса"""
+  additionalEmails: [String!]!
+  
+  """Основной телефон"""
+  primaryPhone: PhoneNumber!
+  
+  """Дополнительные телефоны"""
+  additionalPhones: [PhoneNumber!]!
+  
+  """Предпочтительный способ связи"""
+  preferredContactMethod: ContactMethod!
+  
+  """Аккаунты в социальных сетях"""
+  socialMedia: [SocialMediaAccount!]!
+  
+  """Messenger аккаунты (WhatsApp, Telegram)"""
+  messengers: [MessengerAccount!]!
+}
+
+"""Номер телефона с метаданными"""
+type PhoneNumber {
+  """Номер телефона в международном формате"""
+  number: String!
+  
+  """Код страны"""
+  countryCode: String!
+  
+  """Тип телефона (мобильный, домашний, рабочий)"""
+  type: String!
+  
+  """Верифицирован ли номер"""
+  verified: Boolean!
+  
+  """Основной номер"""
+  isPrimary: Boolean!
+}
+
+"""Аккаунт в социальной сети"""
+type SocialMediaAccount {
+  """Платформа (Facebook, Instagram, VK, etc.)"""
+  platform: String!
+  
+  """Username или ID"""
+  username: String!
+  
+  """URL профиля"""
+  profileUrl: String
+}
+
+"""Messenger аккаунт"""
+type MessengerAccount {
+  """Тип мессенджера (WhatsApp, Telegram, Viber)"""
+  type: String!
+  
+  """ID или номер телефона"""
+  identifier: String!
+}
+
+"""
+Адрес клиента
+"""
+type Address {
+  """Уникальный идентификатор адреса"""
+  id: ID!
+  
+  """Тип адреса"""
+  type: AddressType!
+  
+  """Страна"""
+  country: String!
+  
+  """Регион/область"""
+  region: String
+  
+  """Город"""
+  city: String!
+  
+  """Район"""
+  district: String
+  
+  """Улица"""
+  street: String!
+  
+  """Номер дома"""
+  building: String!
+  
+  """Корпус"""
+  corpus: String
+  
+  """Квартира/офис"""
+  apartment: String
+  
+  """Почтовый индекс"""
+  postalCode: String!
+  
+  """Полный адрес (строка)"""
+  fullAddress: String!
+  
+  """Основной адрес"""
+  isDefault: Boolean!
+  
+  """Действителен с"""
+  validFrom: String
+  
+  """Действителен до"""
+  validTo: String
+  
+  """Координаты"""
+  coordinates: Coordinates
+}
+
+"""Географические координаты"""
+type Coordinates {
+  """Широта"""
+  latitude: Float!
+  
+  """Долгота"""
+  longitude: Float!
+}
+
+"""
+Документ клиента
+"""
+type Document {
+  """Уникальный идентификатор документа"""
+  id: ID!
+  
+  """Тип документа"""
+  type: DocumentType!
+  
+  """Серия документа"""
+  series: String
+  
+  """Номер документа"""
+  number: String!
+  
+  """Дата выдачи"""
+  issueDate: String!
+  
+  """Дата окончания срока действия"""
+  expiryDate: String
+  
+  """Кем выдан"""
+  issuedBy: String!
+  
+  """Код подразделения"""
+  departmentCode: String
+  
+  """Действителен ли документ"""
+  isValid: Boolean!
+  
+  """Скан-копии документа"""
+  scans: [DocumentScan!]!
+}
+
+"""Скан документа"""
+type DocumentScan {
+  """ID скана"""
+  id: ID!
+  
+  """URL файла"""
+  url: String!
+  
+  """Тип страницы (первая, вторая, регистрация)"""
+  pageType: String!
+  
+  """Дата загрузки"""
+  uploadedAt: String!
+}
+
+"""
+Родственник клиента
+"""
+type Relative {
+  """Уникальный идентификатор"""
+  id: ID!
+  
+  """Тип родства"""
+  relationType: RelationType!
+  
+  """Имя"""
+  firstName: String!
+  
+  """Фамилия"""
+  lastName: String!
+  
+  """Отчество"""
+  middleName: String
+  
+  """Полное ФИО"""
+  fullName: String!
+  
+  """Дата рождения"""
+  birthDate: String
+  
+  """Возраст"""
+  age: Int
+  
+  """Пол"""
+  gender: Gender
+  
+  """Телефон"""
+  phone: String
+  
+  """Email"""
+  email: String
+  
+  """Является ли выгодоприобретателем"""
+  isBeneficiary: Boolean!
+  
+  """Доля наследства (если выгодоприобретатель)"""
+  beneficiaryShare: Float
+}
+
+"""
+Информация о работе
+"""
+type Employment {
+  """ID записи о работе"""
+  id: ID!
+  
+  """Название компании-работодателя"""
+  employerName: String!
+  
+  """ИНН работодателя"""
+  employerInn: String
+  
+  """Должность"""
+  position: String!
+  
+  """Отдел/департамент"""
+  department: String
+  
+  """Тип занятости"""
+  employmentType: EmploymentType!
+  
+  """Месячный доход"""
+  monthlyIncome: Float
+  
+  """Дата начала работы"""
+  startDate: String!
+  
+  """Дата окончания работы"""
+  endDate: String
+  
+  """Стаж работы (лет)"""
+  yearsEmployed: Float
+  
+  """Текущее место работы"""
+  isCurrent: Boolean!
+  
+  """Рабочий адрес"""
+  workAddress: Address
+  
+  """Рабочий телефон"""
+  workPhone: String
+  
+  """Рабочий email"""
+  workEmail: String
+}
+
+"""
+Финансовая информация
+"""
+type FinancialInfo {
+  """Основной месячный доход"""
+  monthlyIncome: Float!
+  
+  """Дополнительный доход"""
+  additionalIncome: Float
+  
+  """Месячные расходы"""
+  monthlyExpenses: Float
+  
+  """Кредитный рейтинг"""
+  creditScore: Int
+  
+  """Наличие кредитов"""
+  hasLoans: Boolean!
+  
+  """Общая сумма кредитов"""
+  totalLoanAmount: Float
+  
+  """Месячные платежи по кредитам"""
+  monthlyLoanPayments: Float
+  
+  """Наличие депозитов"""
+  hasDeposits: Boolean!
+  
+  """Общая сумма депозитов"""
+  totalDepositAmount: Float
+  
+  """Наличие инвестиций"""
+  hasInvestments: Boolean!
+  
+  """Сумма инвестиций"""
+  investmentAmount: Float
+  
+  """Годовой доход"""
+  annualIncome: Float
+  
+  """Источники дохода"""
+  incomeSourcesInfo: [IncomeSource!]!
+}
+
+"""Источник дохода"""
+type IncomeSource {
+  """Тип источника (зарплата, бизнес, инвестиции)"""
+  type: String!
+  
+  """Сумма в месяц"""
+  monthlyAmount: Float!
+  
+  """Описание"""
+  description: String
+}
+
+"""
+Банковский счет
+"""
+type BankAccount {
+  """ID счета"""
+  id: ID!
+  
+  """Название банка"""
+  bankName: String!
+  
+  """БИК банка"""
+  bik: String!
+  
+  """Номер счета"""
+  accountNumber: String!
+  
+  """Тип счета (текущий, сберегательный, кредитный)"""
+  accountType: String!
+  
+  """Основной счет"""
+  isPrimary: Boolean!
+  
+  """Валюта счета"""
+  currency: String!
+  
+  """Дата открытия"""
+  openedAt: String!
+}
+
+"""
+Страховой полис
+"""
+type InsurancePolicy {
+  """Номер полиса"""
+  policyNumber: String!
+  
+  """Тип страхования"""
+  type: InsurancePolicyType!
+  
+  """Страховая компания"""
+  insuranceCompany: String!
+  
+  """Дата начала действия"""
+  startDate: String!
+  
+  """Дата окончания действия"""
+  endDate: String!
+  
+  """Статус полиса"""
+  status: InsurancePolicyStatus!
+  
+  """Страховая сумма"""
+  insuredAmount: Float!
+  
+  """Стоимость полиса (премия)"""
+  premium: Float!
+  
+  """Частота платежей"""
+  paymentFrequency: String
+  
+  """Выгодоприобретатели"""
+  beneficiaries: [Relative!]!
+  
+  """Объект страхования (для ОСАГО - автомобиль)"""
+  insuredObject: String
+}
+
+"""
+Медицинская информация
+"""
+type MedicalInfo {
+  """Группа крови"""
+  bloodType: String
+  
+  """Резус-фактор"""
+  rhFactor: String
+  
+  """Наличие хронических заболеваний"""
+  hasChronicDiseases: Boolean!
+  
+  """Список хронических заболеваний"""
+  chronicDiseases: [String!]!
+  
+  """Аллергии"""
+  allergies: [String!]!
+  
+  """Принимаемые медикаменты"""
+  medications: [String!]!
+  
+  """Рост (см)"""
+  height: Int
+  
+  """Вес (кг)"""
+  weight: Float
+  
+  """Индекс массы тела"""
+  bmi: Float
+  
+  """Курение"""
+  isSmoker: Boolean!
+  
+  """Употребление алкоголя"""
+  alcoholConsumption: String
+  
+  """Номер полиса ОМС"""
+  medicalInsuranceNumber: String
+}
+
+"""
+Водительская информация
+"""
+type DrivingInfo {
+  """Номер водительского удостоверения"""
+  licenseNumber: String!
+  
+  """Дата выдачи"""
+  licenseIssueDate: String!
+  
+  """Дата окончания срока действия"""
+  licenseExpiryDate: String!
+  
+  """Категории"""
+  categories: [String!]!
+  
+  """Водительский стаж (лет)"""
+  drivingExperience: Float!
+  
+  """Наличие нарушений ПДД"""
+  hasViolations: Boolean!
+  
+  """Количество нарушений за последний год"""
+  violationsLastYear: Int!
+  
+  """Наличие ДТП"""
+  hasAccidents: Boolean!
+  
+  """Количество ДТП за последние 3 года"""
+  accidentsLast3Years: Int!
+  
+  """Класс безаварийности (КБМ)"""
+  bonusMalusCoefficient: Float
+}
+
+"""
+Недвижимость
+"""
+type Property {
+  """ID объекта"""
+  id: ID!
+  
+  """Тип недвижимости"""
+  type: PropertyType!
+  
+  """Адрес"""
+  address: Address!
+  
+  """Площадь (кв.м)"""
+  area: Float!
+  
+  """Кадастровый номер"""
+  cadastralNumber: String
+  
+  """Год постройки"""
+  yearBuilt: Int
+  
+  """Оценочная стоимость"""
+  estimatedValue: Float
+  
+  """Застрахована ли"""
+  isInsured: Boolean!
+  
+  """Полис страхования (если есть)"""
+  insurancePolicy: InsurancePolicy
+  
+  """Доля собственности"""
+  ownershipShare: Float!
+  
+  """Наличие обременений"""
+  hasEncumbrances: Boolean!
+}
+
+"""
+Транспортное средство
+"""
+type Vehicle {
+  """ID транспорта"""
+  id: ID!
+  
+  """Тип транспортного средства"""
+  type: VehicleType!
+  
+  """Марка"""
+  brand: String!
+  
+  """Модель"""
+  model: String!
+  
+  """Год выпуска"""
+  year: Int!
+  
+  """VIN номер"""
+  vin: String!
+  
+  """Государственный номер"""
+  registrationPlate: String!
+  
+  """Цвет"""
+  color: String
+  
+  """Объем двигателя"""
+  engineVolume: Float
+  
+  """Мощность (л.с.)"""
+  horsePower: Int
+  
+  """Пробег (км)"""
+  mileage: Int
+  
+  """Оценочная стоимость"""
+  estimatedValue: Float
+  
+  """Наличие ОСАГО"""
+  hasOsago: Boolean!
+  
+  """ОСАГО полис"""
+  osagoPolicy: InsurancePolicy
+  
+  """Наличие КАСКО"""
+  hasKasko: Boolean!
+  
+  """КАСКО полис"""
+  kaskoPolicy: InsurancePolicy
+}
+
+"""
+Предпочтения клиента
+"""
+type ClientPreferences {
+  """Предпочитаемый язык"""
+  preferredLanguage: String!
+  
+  """Предпочитаемая валюта"""
+  preferredCurrency: String!
+  
+  """Часовой пояс"""
+  timezone: String!
+  
+  """Получение рекламных уведомлений"""
+  receiveMarketingEmails: Boolean!
+  
+  """Получение SMS уведомлений"""
+  receiveSmsNotifications: Boolean!
+  
+  """Получение push уведомлений"""
+  receivePushNotifications: Boolean!
+  
+  """Предпочитаемое время для звонков"""
+  preferredCallTime: String
+  
+  """Интересующие продукты"""
+  interestedProducts: [String!]!
+}
+
+"""
+Взаимодействие с клиентом
+"""
+type ClientInteraction {
+  """ID взаимодействия"""
+  id: ID!
+  
+  """Тип взаимодействия (звонок, email, встреча)"""
+  type: String!
+  
+  """Канал (входящий/исходящий)"""
+  direction: String!
+  
+  """Дата и время"""
+  timestamp: String!
+  
+  """Тема взаимодействия"""
+  subject: String
+  
+  """Описание"""
+  description: String
+  
+  """Менеджер"""
+  manager: String
+  
+  """Результат"""
+  outcome: String
+}
+
+"""
+Маркетинговые согласия
+"""
+type MarketingConsents {
+  """Согласие на обработку персональных данных"""
+  personalDataProcessing: Boolean!
+  
+  """Дата согласия на обработку ПД"""
+  personalDataProcessingDate: String
+  
+  """Согласие на рекламные рассылки"""
+  marketingCommunications: Boolean!
+  
+  """Дата согласия на рассылки"""
+  marketingCommunicationsDate: String
+  
+  """Согласие на передачу данных третьим лицам"""
+  thirdPartySharing: Boolean!
+  
+  """Дата согласия на передачу данных"""
+  thirdPartySharingDate: String
+}
+
+# ============================================
+# QUERIES - Корневой тип для получения данных
+# ============================================
+
+"""
+Корневой тип Query для получения данных.
+GraphQL позволяет гибко выбирать только необходимые поля.
+"""
+type Query {
+  """
+  Получить полную информацию о клиенте по ID.
+  
+  ПРИМЕР 1: Получить только базовую информацию (вместо всех 500+ полей)
+  query {
+    client(id: "123") {
+      firstName
+      lastName
+      age
+      contacts {
+        primaryEmail
+        primaryPhone { number }
+      }
+    }
+  }
+  
+  ПРИМЕР 2: Получить данные для оформления ОСАГО
+  query {
+    client(id: "123") {
+      firstName
+      lastName
+      birthDate
+      passport: documents(type: PASSPORT) {
+        series
+        number
+        issueDate
+      }
+      driverLicense: documents(type: DRIVER_LICENSE) {
+        number
+        categories
+      }
+      drivingInfo {
+        drivingExperience
+        hasAccidents
+        bonusMalusCoefficient
+      }
+      vehicles {
+        brand
+        model
+        year
+        vin
+        registrationPlate
+      }
+    }
+  }
+  
+  ПРИМЕР 3: Получить финансовую информацию для андеррайтинга
+  query {
+    client(id: "123") {
+      fullName
+      employment {
+        employerName
+        position
+        monthlyIncome
+      }
+      financialInfo {
+        monthlyIncome
+        creditScore
+        hasLoans
+        totalLoanAmount
+      }
+      bankAccounts {
+        bankName
+        accountType
+      }
+    }
+  }
+  """
+  client(id: ID!): Client
+  
+  """
+  Поиск клиентов по критериям.
+  Возвращает список клиентов с возможностью выбора полей.
+  """
+  searchClients(
+    firstName: String
+    lastName: String
+    email: String
+    phone: String
+    inn: String
+    limit: Int = 20
+    offset: Int = 0
+  ): ClientSearchResult!
+  
+  """
+  Получить документы клиента с фильтрацией по типу.
+  Используется когда нужны только документы без остальных данных.
+  """
+  clientDocuments(clientId: ID!, type: DocumentType): [Document!]!
+  
+  """
+  Получить родственников клиента с фильтрацией.
+  """
+  clientRelatives(clientId: ID!, relationType: RelationType): [Relative!]!
+  
+  """
+  Получить транспортные средства клиента.
+  """
+  clientVehicles(clientId: ID!): [Vehicle!]!
+  
+  """
+  Получить недвижимость клиента.
+  """
+  clientProperties(clientId: ID!): [Property!]!
+  
+  """
+  Получить историю страхования клиента.
+  """
+  clientInsuranceHistory(clientId: ID!, type: InsurancePolicyType): [InsurancePolicy!]!
+}
+
+"""Результат поиска клиентов"""
+type ClientSearchResult {
+  """Найденные клиенты"""
+  clients: [Client!]!
+  
+  """Общее количество"""
+  totalCount: Int!
+  
+  """Смещение"""
+  offset: Int!
+  
+  """Лимит"""
+  limit: Int!
+}
+
+# ============================================
+# MUTATIONS - Операции изменения данных
+# ============================================
+
+"""
+Корневой тип Mutation для изменения данных
+"""
+type Mutation {
+  """Создать нового клиента"""
+  createClient(input: CreateClientInput!): Client!
+  
+  """Обновить базовую информацию клиента"""
+  updateClient(id: ID!, input: UpdateClientInput!): Client!
+  
+  """Обновить контактную информацию"""
+  updateClientContacts(id: ID!, input: ContactInfoInput!): Client!
+  
+  """Добавить адрес клиенту"""
+  addAddress(clientId: ID!, input: AddressInput!): Address!
+  
+  """Обновить адрес"""
+  updateAddress(addressId: ID!, input: AddressInput!): Address!
+  
+  """Добавить документ клиенту"""
+  addDocument(clientId: ID!, input: DocumentInput!): Document!
+  
+  """Добавить родственника"""
+  addRelative(clientId: ID!, input: RelativeInput!): Relative!
+  
+  """Добавить информацию о работе"""
+  addEmployment(clientId: ID!, input: EmploymentInput!): Employment!
+  
+  """Обновить финансовую информацию"""
+  updateFinancialInfo(clientId: ID!, input: FinancialInfoInput!): FinancialInfo!
+  
+  """Добавить банковский счет"""
+  addBankAccount(clientId: ID!, input: BankAccountInput!): BankAccount!
+  
+  """Добавить транспортное средство"""
+  addVehicle(clientId: ID!, input: VehicleInput!): Vehicle!
+  
+  """Добавить недвижимость"""
+  addProperty(clientId: ID!, input: PropertyInput!): Property!
+}
+
+# ============================================
+# INPUT TYPES - Типы для мутаций
+# ============================================
+
+"""Входные данные для создания клиента"""
+input CreateClientInput {
+  firstName: String!
+  lastName: String!
+  middleName: String
+  birthDate: String!
+  gender: Gender!
+  citizenship: String!
+  maritalStatus: MaritalStatus!
+  inn: String
+  snils: String
+}
+
+"""Входные данные для обновления клиента"""
+input UpdateClientInput {
+  firstName: String
+  lastName: String
+  middleName: String
+  birthDate: String
+  gender: Gender
+  maritalStatus: MaritalStatus
+  education: Education
+  occupation: String
+}
+
+"""Входные данные для контактной информации"""
+input ContactInfoInput {
+  primaryEmail: String!
+  primaryPhone: PhoneNumberInput!
+  additionalEmails: [String!]
+  additionalPhones: [PhoneNumberInput!]
+  preferredContactMethod: ContactMethod!
+}
+
+"""Входные данные для телефона"""
+input PhoneNumberInput {
+  number: String!
+  countryCode: String!
+  type: String!
+}
+
+"""Входные данные для адреса"""
+input AddressInput {
+  type: AddressType!
+  country: String!
+  region: String
+  city: String!
+  street: String!
+  building: String!
+  apartment: String
+  postalCode: String!
+}
+
+"""Входные данные для документа"""
+input DocumentInput {
+  type: DocumentType!
+  series: String
+  number: String!
+  issueDate: String!
+  expiryDate: String
+  issuedBy: String!
+  departmentCode: String
+}
+
+"""Входные данные для родственника"""
+input RelativeInput {
+  relationType: RelationType!
+  firstName: String!
+  lastName: String!
+  middleName: String
+  birthDate: String
+  gender: Gender
+  phone: String
+  email: String
+  isBeneficiary: Boolean
+  beneficiaryShare: Float
+}
+
+"""Входные данные для работы"""
+input EmploymentInput {
+  employerName: String!
+  employerInn: String
+  position: String!
+  department: String
+  employmentType: EmploymentType!
+  monthlyIncome: Float
+  startDate: String!
+  endDate: String
+  isCurrent: Boolean!
+}
+
+"""Входные данные для финансовой информации"""
+input FinancialInfoInput {
+  monthlyIncome: Float!
+  additionalIncome: Float
+  monthlyExpenses: Float
+  creditScore: Int
+  hasLoans: Boolean!
+  totalLoanAmount: Float
+  hasDeposits: Boolean!
+  totalDepositAmount: Float
+}
+
+"""Входные данные для банковского счета"""
+input BankAccountInput {
+  bankName: String!
+  bik: String!
+  accountNumber: String!
+  accountType: String!
+  currency: String!
+  isPrimary: Boolean!
+}
+
+"""Входные данные для транспортного средства"""
+input VehicleInput {
+  type: VehicleType!
+  brand: String!
+  model: String!
+  year: Int!
+  vin: String!
+  registrationPlate: String!
+  color: String
+  engineVolume: Float
+  horsePower: Int
+  mileage: Int
+}
+
+"""Входные данные для недвижимости"""
+input PropertyInput {
+  type: PropertyType!
+  address: AddressInput!
+  area: Float!
+  cadastralNumber: String
+  yearBuilt: Int
+  estimatedValue: Float
+  ownershipShare: Float!
+}
+
+# ============================================
+# ДЕМОНСТРАЦИЯ РЕШЕНИЯ ПРОБЛЕМЫ
+# ============================================
+
+"""
+СРАВНЕНИЕ REST vs GraphQL:
+
+REST API ПРОБЛЕМА (Over-fetching):
+-----------------------------------
+GET /clients/123
+
+Возвращает ВСЕ 500+ полей клиента, включая:
+- Базовую информацию (15 полей)
+- Контакты (10+ полей)
+- Адреса (массив, каждый по 15 полей)
+- Документы (массив)
+- Родственники (массив)
+- Работа и доход
+- Финансовая информация
+- Банковские счета
+- История страхования
+- Медицинская информация
+- Водительская информация
+- Недвижимость
+- Транспорт
+- Предпочтения
+- История взаимодействий
+- и т.д...
+
+Размер ответа: ~50-100 KB JSON
+Время загрузки: ~500-1000 ms
+Проблема: Клиенту нужны только имя и email, а получает все данные!
+
+
+GraphQL РЕШЕНИЕ (Selective fetching):
+--------------------------------------
+query {
+  client(id: "123") {
+    firstName
+    lastName
+    contacts {
+      primaryEmail
+    }
+  }
+}
+
+Размер ответа: ~200 bytes JSON
+Время загрузки: ~50-100 ms
+Преимущество: Получаем ТОЛЬКО нужные данные!
+
+
+РЕАЛЬНЫЕ СЦЕНАРИИ:
+-------------------
+
+1. ОТОБРАЖЕНИЕ В СПИСКЕ (нужно только ФИО и email):
+   query {
+     searchClients(firstName: "Иван") {
+       clients {
+         firstName
+         lastName
+         contacts { primaryEmail }
+       }
+     }
+   }
+   Экономия: 99% трафика
+
+2. ОФОРМЛЕНИЕ ОСАГО (нужны паспорт, ВУ, автомобили):
+   query {
+     client(id: "123") {
+       fullName
+       birthDate
+       documents(type: PASSPORT) { series number }
+       drivingInfo { licenseNumber drivingExperience }
+       vehicles { brand model year vin }
+     }
+   }
+   Экономия: 95% трафика
+
+3. АНДЕРРАЙТИНГ (нужна финансовая информация):
+   query {
+     client(id: "123") {
+       fullName
+       employment { monthlyIncome }
+       financialInfo { creditScore hasLoans }
+     }
+   }
+   Экономия: 98% трафика
+
+4. ПОЛНАЯ КАРТОЧКА (нужны все данные):
+   query {
+     client(id: "123") {
+       # Все поля (можно запросить все 500+)
+     }
+   }
+   Трафик: Аналогично REST API
+
+ИТОГОВАЯ ЭКОНОМИЯ:
+-------------------
+- Средняя экономия трафика: 90-95%
+- Снижение времени загрузки: 5-10x
+- Снижение нагрузки на сервер: значительное
+- Упрощение клиентского кода: 1 запрос вместо 5-10
+- Гибкость: каждый клиент запрашивает только нужное
+"""
